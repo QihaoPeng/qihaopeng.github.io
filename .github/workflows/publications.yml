@@ -1,0 +1,46 @@
+name: Sync research publications
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publications.yml'
+      - 'sync.py'
+      - 'openalex_fallback.py'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: scholar-profile
+  cancel-in-progress: false
+jobs:
+  publications:
+    if: github.repository == 'QihaoPeng/qihaopeng.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check the public Scholar profile
+        run: |
+          if ! python3 sync.py; then
+            echo "::warning::Scholar unavailable. Retaining its last records and checking verified OpenAlex entries."
+            python3 openalex_fallback.py
+          fi
+      - name: Save only the publication feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-files --error-unmatch scholar.json >/dev/null 2>&1; then
+            git diff --quiet -- scholar.json && exit 0
+            previous=$(git rev-parse HEAD:scholar.json)
+            args=(-f sha="$previous")
+          else
+            args=()
+          fi
+          base64 -w 0 scholar.json | gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/scholar.json" \
+            -f branch=main -f message='Refresh verified publication records' "${args[@]}" -F content=@- --silent
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Pages rebuild deferred. Website also reads the live repository feed."
