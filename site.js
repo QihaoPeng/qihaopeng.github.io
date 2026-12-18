@@ -57,7 +57,7 @@ const icons={
 }
 const ico=(name,n=17)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||''}</svg>`
 const external=(href,label,cls='')=>`<a class="${cls}" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`
-const pathOf=p=>p.doi?'https://doi.org/'+p.doi:p.arxiv?'https://arxiv.org/abs/'+p.arxiv:scholarURL(p.scholarId)
+const pathOf=p=>p.doi?'https://doi.org/'+p.doi:p.arxiv?'https://arxiv.org/abs/'+p.arxiv:p.scholarId?scholarURL(p.scholarId):me.scholar
 const getPaper=id=>papers.find(p=>p.id===id)
 const scholarURL=id=>'https://scholar.google.com/citations?view_op=view_citation&hl=en&user='+encodeURIComponent(id.split(':')[0])+'&citation_for_view='+encodeURIComponent(id)
 const activitySlides=a=>talks.find(t=>t.event===a.id)?.file
@@ -109,7 +109,7 @@ function feature(){
   const title=evt?.title||"Research publications on Google Scholar"
   const action=evt?'Tutorial programme':'Google Scholar'
   return `<section class="spot">${sectionHead(evt?'Featured tutorial':'Research','#activities','All activities')}
-  <a class="cover-art" href="${escapeHTML(url)}" target="_blank" rel="noopener"><canvas data-scene="wideband" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(heading)}</span><strong>Rydberg receivers</strong><span class="file-badge">${ico('cal',14)} ${escapeHTML(evt?.date||me.school)}</span></a>
+  <a class="cover-art" href="${escapeHTML(url)}" target="_blank" rel="noopener"><canvas data-scene="macao" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(heading)}</span><strong>Rydberg receivers</strong><span class="file-badge">${ico('cal',14)} ${escapeHTML(evt?.date||me.school)}</span></a>
   <h3>${external(url,escapeHTML(title))}</h3>
   <div class="paper-links">${external(url,action+' '+ico('ext',15))}<a href="#publications">View papers ${ico('arrow',15)}</a></div></section>`
  }
@@ -120,7 +120,7 @@ function feature(){
 function slideIntro(){
  return `<section class="wrap section">${introPage('Presentation slides','For presentation materials, '+`<a href="mailto:${escapeHTML(me.email)}?subject=Presentation%20slides">email me. ${ico('mail',16)}</a>`)}
   <div class="talk-list">${tutorialList().map(e=>`<article class="talk">
-  <a class="cover-art" href="${escapeHTML(e.url)}" target="_blank" rel="noopener"><canvas data-scene="${e.id==='globecom-tutorial'?'wideband':'afdm'}" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(e.host)}</span><strong>${escapeHTML(e.location.split(',')[0])}</strong><span class="file-badge">${ico('cal',14)}${escapeHTML(e.date)}</span></a>
+  <a class="cover-art" href="${escapeHTML(e.url)}" target="_blank" rel="noopener"><canvas data-scene="${e.id==='globecom-tutorial'?'macao':'singapore'}" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(e.host)}</span><strong>${escapeHTML(e.location.split(',')[0])}</strong><span class="file-badge">${ico('cal',14)}${escapeHTML(e.date)}</span></a>
   <div><span class="host">${escapeHTML(e.host)}</span><h3>${escapeHTML(e.title)}</h3>
   ${e.description?`<p>${escapeHTML(e.description)}</p>`:''}
   <div class="actions">${external(e.url,'Tutorial programme '+ico('ext',16),'action solid')}<a class="action line" href="mailto:${escapeHTML(me.email)}?subject=${encodeURIComponent(e.host+' slides')}">${ico('mail')}Request slides</a></div></div>
@@ -128,36 +128,144 @@ function slideIntro(){
 }
 
 
+
+const fieldsOfWork=[
+ ['Rydberg atomic receivers','Atomic receivers','Radio waves interacting with a cloud of excited atoms'],
+ ['Cell-free massive MIMO','Cell-free MIMO','Connected antenna arrays distributed across a service area'],
+ ['Wideband sensing','Sensing & waveforms','Illustration of three-dimensional radar echoes']
+]
+function researchPlate(){
+ return `<figure class="plate"><div class="art"><canvas id="quantum" role="img" aria-label="${fieldsOfWork[0][2]}"></canvas></div>
+ <figcaption class="plate-ctrl"><button aria-label="Previous research area" data-turn="-1">${ico('arrowleft',16)}</button>
+ <a id="plate-topic" href="#publications/topic-0" aria-live="polite"><span>01</span>${fieldsOfWork[0][0]}${ico('ext',13)}</a>
+ <button aria-label="Next research area" data-turn="1">${ico('arrow',16)}</button></figcaption></figure>`
+}
+function setupPlate(){
+ const cv=$('#quantum')
+ if(!cv)return
+ let index=0
+ function turn(n){
+  index=(index+n+fieldsOfWork.length)%fieldsOfWork.length
+  const [title,,descr]=fieldsOfWork[index], a=$('#plate-topic')
+  a.href='#publications/topic-'+index
+  a.innerHTML=`<span>0${index+1}</span>${title}${ico('ext',13)}`
+  cv.setAttribute('aria-label',descr)
+  drawQuantum(cv,index)
+  if(n&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cv.animate([{opacity:.1,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'})
+ }
+ turn(0)
+ for(const btn of $$('[data-turn]'))btn.onclick=()=>turn(Number(btn.dataset.turn))
+}
 function home(){
+ const highlights=window.ACADEMIC.selected.map(getPaper).filter(Boolean)
  return `<section class="hero"><div class="wrap hero-inner"><div class="bio">
-    <div class="overline"><span></span>University of Surrey</div>
-    <h1>${escapeHTML(me.name)}</h1>
-    <p class="position">${escapeHTML(me.role)}</p>
-    <p class="department">${external(me.profile,`${escapeHTML(me.institute)} ${ico('ext',15)}`)}</p>
-    <p class="intro">${escapeHTML(me.intro)}</p>
-    <div class="social">${external(me.scholar,`${ico('profile',21)}Google Scholar`,'action solid')}${external(me.orcid,`${ico('orcid',19)}ORCID`,'action line')}<a href="mailto:${escapeHTML(me.email)}" class="action line">${ico('mail',18)} Email</a></div>
-  </div><div class="art"><canvas id="quantum" role="img" aria-label="Illustration of a radio wave interacting with an atom"></canvas></div></div>
- </section>
- <div class="wrap home-grid">
-  <section>${sectionHead("Recent updates")}<ul class="news">${updates.slice(0,4).map(news).join('')}</ul>
+   <div class="overline"><span></span>${escapeHTML(me.school)}</div>
+   <h1>${escapeHTML(me.name)}</h1>
+   <p class="position">${escapeHTML(me.role)}</p>
+   <p class="department">${external(me.profile,`${escapeHTML(me.institute)} ${ico('ext',14)}`)}</p>
+   <p class="intro">${escapeHTML(me.intro)}</p>
+   <div class="social">${external(me.scholar,`${ico('profile',21)}Google Scholar`,'action solid')}${external(me.orcid,`${ico('orcid',18)}ORCID`,'action line')}<a href="mailto:${escapeHTML(me.email)}" class="action line">${ico('mail',18)}Email</a></div>
+ </div>${researchPlate()}</div></section>
+ <div class="wrap home-grid updates">
+  <section><div class="section-title"><h2>Latest news</h2><a class="view" href="#activities">Activities ${ico('arrow',16)}</a></div>
+  <ul class="news">${updates.slice(0,4).map(news).join('')}</ul>
   ${updates.length>4?`<details class="news-more"><summary><span>More updates</span><span>Fewer updates</span> ${ico("chevron")}</summary><ul class="news">${updates.slice(4).map(news).join('')}</ul></details>`:''}</section>
   ${feature()}
  </div>
- <section class="wrap section selected" ${window.ACADEMIC.selected.length?'':'hidden'}>${sectionHead('Selected publications','#publications','All publications')}${window.ACADEMIC.selected.map(getPaper).filter(Boolean).map(paperRow).join('')}</section>
- <section class="serviceband"><div class="wrap home-grid"><div>${sectionHead("Academic activities","#activities","View all")}<div class="mini-activities">${['Workshop','Tutorial','Special issue'].map(type=>activities.find(a=>a.type===type)).filter(Boolean).map(a=>`<a href="#activities/${a.id}"><span>${a.host}</span> ${escapeHTML(a.title)} ${ico('arrow',16)}</a>`).join('')}</div></div>
- <div>${sectionHead("Editorial service")}<div class="mini-activities">${service.map(a=>external(a.url,`<span>${a.role}</span>${a.title} ${ico("ext",16)}`)).join('')}</div></div></div></section>`
+ <div id="fresh"></div>
+ <section class="wrap section selected" ${highlights.length?'':'hidden'}>${sectionHead('Selected publications','#publications','All publications')}
+ <div class="highlights">${highlights.map((p,i)=>`<article class="highlight"><div class="topline"><span>0${i+1}</span>${escapeHTML(p.venue)} · ${escapeHTML(p.year)}</div>
+ <h3><a href="#publications/${p.id}">${escapeHTML(p.title)}</a></h3>${paperButtons(p,false)}</article>`).join('')}</div></section>
+ <section class="serviceband"><div class="wrap home-grid"><div>${sectionHead("Academic activities","#activities","View all")}<div class="mini-activities">${['Workshop','Tutorial','Special issue'].map(type=>activities.find(a=>a.type===type)).filter(Boolean).map(a=>`<a href="#activities/${a.id}"><span>${escapeHTML(a.host)}</span> ${escapeHTML(a.title)} ${ico('arrow',16)}</a>`).join('')}</div></div>
+ <div>${sectionHead("Editorial service")}<div class="mini-activities">${service.map(a=>external(a.url,`<span>${escapeHTML(a.role)}</span>${escapeHTML(a.title)} ${ico("ext",16)}`)).join('')}</div></div></div></section>`
 }
 const introPage=(title,lead)=>`<div class="page-intro"><h1>${title}</h1><p>${lead}</p></div>`
 function selectBox(name,items,placeholder){
  return `<label class="selectwrap"><span class="sr">${placeholder}</span><select id="${name}"><option value="">${placeholder}</option>${items.map(str=>`<option>${escapeHTML(str)}</option>`).join('')}</select>${ico('chevron',15)}</label>`
 }
 function publications(){
- return `<section class="wrap section">${introPage('Publications',`Journal articles, conference papers and public preprints from my ${external(me.scholar,`Google Scholar profile ${ico('ext',15)}`)}`)}
+ return `<section class="wrap section">${introPage('Publications',`Journal articles, conference papers and public preprints. ${external(me.scholar,`Google Scholar profile ${ico('ext',15)}`)}`)}
  <div class="tools"><label class="searchbox">${ico('search',19)}<input aria-label="Search publications" type="search" id="search" placeholder="Search titles, authors or journals"></label>${selectBox('topic',[...new Set(papers.map(p=>p.topic))],'All topics')}${selectBox('year',[...new Set(papers.map(p=>p.year))].sort((a,b)=>b-a),'All years')}${selectBox('status',['Journal article','Conference paper','Early access','Accepted','Preprint'],'All statuses')}</div>
- <div class="resulthead"><span id="count" role="status"></span><button class="view" id="reset" hidden>Clear filters</button></div>
+ <div class="resulthead"><span id="count" role="status"></span><span id="recordDate"></span><button class="view" id="reset" hidden>Clear filters</button></div>
  <div id="results"></div></section>`
 }
 const normalize=v=>v.normalize('NFKD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+
+// data.js is the curated baseline. A failed sync never empties it.
+const curated=papers.slice(),profileId='Wg6UpYIAAAAJ'
+let extra=[],liveInfo=null
+const keyTitle=s=>normalize(s).replaceAll(' ','')
+function safeRecord(p){
+ if(!p||typeof p!=='object'||!(/^[a-z0-9_-]{1,96}$/i.test(p.id)))return false
+ if(!['Accepted','Early access','Journal','Conference','Preprint'].includes(p.status))return false
+ if(!['id','title','venue','topic'].every(k=>typeof p[k]==='string'&&p[k].length>0&&p[k].length<=600))return false
+ if(!Array.isArray(p.authors)||!p.authors.includes(me.name)||!p.authors.every(a=>typeof a==='string'&&a.length<140))return false
+ if(!Number.isInteger(p.year)||p.year<1990||p.year>new Date().getFullYear()+2)return false
+ if(p.doi&&!/^10\.\d{4,9}\/[^\s<>"{}]+$/i.test(p.doi))return false
+ if(p.arxiv&&!/^\d{4}\.\d{4,5}(v\d+)?$/.test(p.arxiv))return false
+ if(p.scholarId&&!/^Wg6UpYIAAAAJ:[\w-]+$/.test(p.scholarId))return false
+ return !!(p.doi||p.arxiv||p.scholarId)
+}
+function updateFeed(feed){
+ if(!feed||feed.profile!==profileId||!Array.isArray(feed.papers)||feed.papers.length>3000)return
+ const next=curated.slice(), fresh=[]
+ for(const p of feed.papers){
+  if(!safeRecord(p))continue
+  const matched=q=>q.id===p.id||p.scholarId&&q.scholarId===p.scholarId||p.arxiv&&p.arxiv===q.arxiv||p.doi&&p.doi.toLowerCase()===q.doi?.toLowerCase()||keyTitle(q.title)===keyTitle(p.title)
+  const i=next.findIndex(matched)
+  if(i<0){if(!fresh.some(matched))fresh.push(p);continue}
+  const q=next[i],rank={Preprint:0,Accepted:1,'Early access':2,Conference:3,Journal:3}
+  if(rank[p.status]>rank[q.status]&&p.id===q.id){
+   next[i]={...q,...p,title:q.title,authors:q.authors,topic:q.topic,doi:q.doi||p.doi,arxiv:q.arxiv||p.arxiv}
+   if(!p.scholarId)next[i].scholarId=q.scholarId
+  }
+ }
+ liveInfo=feed;extra=fresh.sort((a,b)=>b.year-a.year)
+ papers.splice(0,papers.length,...[...extra,...next].sort((a,b)=>b.year-a.year))
+ refreshListing()
+}
+function refreshListing(){
+ const fresh=$('#fresh')
+ if(fresh&&extra.length)fresh.innerHTML=`<section class="wrap additions">${sectionHead('New publications','#publications','All publications')}${extra.slice(0,2).map(paperRow).join('')}</section>`
+ if(!$('#results'))return
+ for(const field of ['year','topic']){
+  const el=$('#'+field)
+  const values=[...new Set(papers.map(p=>''+p[field]))]
+  if(field==='year')values.sort((a,b)=>b-a)
+  if(values.join('|')!==Array.from(el.options).slice(1).map(x=>x.value).join('|')){
+   const current=el.value
+   el.replaceChildren(el.options[0],...values.map(t=>new Option(t,t)))
+   el.value=current
+  }
+ }
+ const label=$('#recordDate')
+ if(label){
+  const alt=liveInfo?.source==='OpenAlex',date=alt?liveInfo.fallbackChecked:liveInfo?.checked||window.ACADEMIC.scholarChecked
+  if(/^\d{4}-\d{2}-\d{2}$/.test(date))label.textContent=(alt?'OpenAlex':'Google Scholar')+' · Checked '+new Date(date+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+ }
+ filterPapers()
+}
+async function requestFeed(url){
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),5500)
+ try{
+  const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',signal:controller.signal})
+  if(!r.ok)return null
+  const f=await r.json()
+  if(f.profile!==profileId||!Array.isArray(f.papers))return null
+  return f
+ }catch{return null}finally{clearTimeout(timer)}
+}
+async function readFeed(){
+ // GitHub Pages can lag automated commits. Check the version in the public repository too.
+ const feed=await requestFeed('scholar.json')
+ if(feed)updateFeed(feed)
+ if(location.hostname!=='qihaopeng.github.io')return
+ const date=f=>f?.fallbackChecked||f?.checked||''
+ if(date(feed)===new Date().toISOString().slice(0,10))return
+ const latest=await requestFeed('https://raw.githubusercontent.com/QihaoPeng/qihaopeng.github.io/main/scholar.json')
+ if(latest&&(!feed||date(latest)>date(feed)))updateFeed(latest)
+}
+
 function filterPapers(){
  const query=normalize($('#search').value).split(' ').filter(Boolean), topic=$('#topic').value, year=$('#year').value, status=$('#status').value
  const rows=papers.filter(p=>{
@@ -203,7 +311,7 @@ function showContact(){
 const latex=s=>s.replaceAll('&','\\&').replaceAll('%','\\%').replaceAll('_','\\_').replaceAll('#','\\#')
 function citation(p){
  const conference=p.status==='Conference'||p.kind==='conference'
- const fields={author:p.authors.join(' and '),title:`{${latex(p.title)}}`,journal:!conference&&p.status!=='Preprint'?latex(p.venue):null,booktitle:conference?latex(p.booktitle||p.venue):null,year:p.year,volume:p.volume,number:p.issue,pages:p.pages?.replaceAll('–','--')||p.article,doi:p.doi,eprint:p.arxiv,archivePrefix:p.arxiv?'arXiv':null,note:p.status==='Accepted'?'Accepted for publication':p.status==='Early access'?'Early access':null,url:pathOf(p)}
+ const fields={author:p.authors.map(a=>a==='et al.'?'others':latex(a)).join(' and '),title:`{${latex(p.title)}}`,journal:!conference&&p.status!=='Preprint'?latex(p.venue):null,booktitle:conference?latex(p.booktitle||p.venue):null,year:p.year,volume:p.volume,number:p.issue,pages:p.pages?.toString().replaceAll('–','--')||p.article,doi:p.doi,eprint:p.arxiv,archivePrefix:p.arxiv?'arXiv':null,note:p.status==='Accepted'?'Accepted for publication':p.status==='Early access'?'Early access':null,url:pathOf(p)}
  return `@${conference?'inproceedings':p.status==='Preprint'?'misc':'article'}{${p.authors[0].split(' ').pop()}${p.year}${p.id.replace(/\W/g,'')},\n`+Object.entries(fields).filter(([,v])=>v).map(([k,v])=>`  ${k} = {${v}}`).join(',\n')+'\n}'
 }
 function showCite(id){
@@ -232,7 +340,8 @@ function render(){
  document.title=`Qihao Peng · ${labels[route]}`
  main.innerHTML=({home,activities:activitiesPage,publications,slides})[route]()
  if(route==='publications'){
-  filterPapers()
+  if(anchor?.startsWith('topic-')){const topic=fieldsOfWork[Number(anchor.slice(6))];if(topic)$('#topic').value=topic[1];anchor=''}
+  refreshListing()
   $('#search').addEventListener('input',filterPapers)
   $$('.tools select').forEach(e=>e.onchange=filterPapers)
   $('#reset').onclick=()=>{$$('.tools input,.tools select').forEach(x=>x.value='');filterPapers();$('#search').focus()}
@@ -244,9 +353,10 @@ function render(){
    $('#editors').hidden=!['All','Editor'].includes(btn.dataset.filter)
   })
  }
- if($('#quantum'))drawQuantum($('#quantum'))
+ setupPlate()
  $$('canvas[data-scene]').forEach(el=>drawCover(el,el.dataset.scene))
  window.scrollTo(0,0)
+ if(route==='home'&&extra.length)refreshListing()
  if(anchor){
   let id=({publications:'paper-',activities:'event-',slides:'talk-'})[route]+anchor
   const row=document.getElementById(id)
@@ -272,6 +382,7 @@ document.addEventListener('click',e=>{
 $('.foot a').href='mailto:'+me.email;$('.foot a').textContent=me.email
 window.addEventListener('hashchange',render)
 render()
+if(!offline)readFeed()
 if (!offline)readCatalog().then(()=>{
  if(!talks.length)return
  const route=location.hash.slice(1).split('/')[0]||'home'
