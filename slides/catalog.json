@@ -1,0 +1,16 @@
+---
+layout: null
+---
+{ "pdfs": [
+{%- assign first_pdf = true -%}
+{%- for f in site.static_files -%}
+  {%- assign directory = f.path | slice: 0, 8 -%}
+  {%- assign ext = f.extname | downcase -%}
+  {%- if directory == "/slides/" and ext == ".pdf" -%}
+    {%- unless first_pdf -%},{%- endunless -%}
+    {{ f.path | jsonify }}
+    {%- assign first_pdf = false -%}
+  {%- endif -%}
+{%- endfor -%}
+] }
+
