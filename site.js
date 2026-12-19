@@ -91,7 +91,8 @@ function news(u){
 }
 function talkCover(t){
  const label=t.short||'Research talk'
- return `<a class="cover-art ${t.id}" href="${escapeHTML(t.file)}" target="_blank" rel="noopener" aria-label="Open ${escapeHTML(t.title)} (PDF)"><canvas data-scene="${t.id}" aria-hidden="true"></canvas><span class="cover-kicker">University of Surrey</span><strong>${escapeHTML(label)}</strong><span class="file-badge">${ico('pdf',14)} PDF · ${t.pages?t.pages+' pages': 'Slides'}</span></a>`
+ const scene=t.event==='globecom-tutorial'?'macao':t.event==='pimrc-tutorial'?'singapore':t.id
+ return `<a class="cover-art ${t.id}" href="${escapeHTML(t.file)}" target="_blank" rel="noopener" aria-label="Open ${escapeHTML(t.title)} (PDF)"><canvas data-scene="${escapeHTML(scene)}" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(t.event?t.label:me.school)}</span><strong>${escapeHTML(label)}</strong><span class="file-badge">${ico('pdf',14)} PDF · ${t.pages?t.pages+' pages': 'Slides'}</span></a>`
 }
 function talkBtns(t){
  if(location.protocol==="file:")return `<div class="actions">${external(t.file,`Open PDF ${ico("ext",16)}`,"action solid")}<span class="local-size">${t.pages} pages · ${(t.bytes/1e6).toFixed(1)} MB</span></div>`
@@ -117,17 +118,14 @@ function feature(){
   ${talkCover(item)}<h3>${external(item.file,escapeHTML(item.title))}</h3><p>${escapeHTML(item.speakers||item.label)}</p>
   <div class="paper-links">${external(item.file,`Open PDF ${ico('ext',15)}`)}${offline?`<span class="local-size">${(item.bytes/1e6).toFixed(1)} MB</span>`:`<a download href="${escapeHTML(item.file)}">${ico("download",15)}Download</a>`}</div></section>`
 }
-function slideIntro(){
- return `<section class="wrap section">${introPage('Presentation slides','For presentation materials, '+`<a href="mailto:${escapeHTML(me.email)}?subject=Presentation%20slides">email me. ${ico('mail',16)}</a>`)}
-  <div class="talk-list">${tutorialList().map(e=>`<article class="talk">
+function pendingTutorials(){
+ return tutorialList().filter(e=>!activitySlides(e)).map(e=>`<article class="talk">
   <a class="cover-art" href="${escapeHTML(e.url)}" target="_blank" rel="noopener"><canvas data-scene="${e.id==='globecom-tutorial'?'macao':'singapore'}" aria-hidden="true"></canvas><span class="cover-kicker">${escapeHTML(e.host)}</span><strong>${escapeHTML(e.location.split(',')[0])}</strong><span class="file-badge">${ico('cal',14)}${escapeHTML(e.date)}</span></a>
   <div><span class="host">${escapeHTML(e.host)}</span><h3>${escapeHTML(e.title)}</h3>
   ${e.description?`<p>${escapeHTML(e.description)}</p>`:''}
   <div class="actions">${external(e.url,'Tutorial programme '+ico('ext',16),'action solid')}<a class="action line" href="mailto:${escapeHTML(me.email)}?subject=${encodeURIComponent(e.host+' slides')}">${ico('mail')}Request slides</a></div></div>
-  </article>`).join('')}</div></section>`
+  </article>`).join('')
 }
-
-
 
 const fieldsOfWork=[
  ['Rydberg atomic receivers','Atomic receivers','Radio waves interacting with a cloud of excited atoms'],
@@ -290,13 +288,16 @@ function activitiesPage(){
  <div id="editors">${sectionHead("Editorial service")}<ul class="editors">${service.map(a=>`<li>${a.role} · ${external(a.url,a.title+' '+ico('ext',15))}</li>`).join('')}</ul></div></section>`
 }
 function slides(){
- if(!talks.length)return slideIntro()
- return `<section class="wrap section">${introPage('Presentation slides','Open a PDF or follow the links to the research behind each talk.')}
+ const intro=talks.length?'Open a PDF or follow the links to the research behind each talk.':`For presentation materials, <a href="mailto:${escapeHTML(me.email)}?subject=Presentation%20slides">email me. ${ico('mail',16)}</a>`
+ const names={ofdm:'OFDM',afdm:'AFDM',ris:'RIS-assisted MIMO',shot:'Shot noise',mov:'Movable receivers'}
+ const programme=t=>tutorialList().find(e=>e.id===t.event)?.url
+ return `<section class="wrap section">${introPage('Presentation slides',intro)}
  <div class="talk-list">${talks.map(t=>`<article id="talk-${t.id}" class="talk">${talkCover(t)}
  <div><span class="host">${escapeHTML(t.label)}</span><h3>${escapeHTML(t.title)}</h3>${t.speakers?`<p class="by">${escapeHTML(t.speakers)}</p>`:''}
- <p>${escapeHTML(t.info)}</p>${talkBtns(t)}
- <div class="related" ${t.work.length?'':'hidden'}><strong>Related ${t.work.length>1?'papers':'paper'}</strong>${t.work.map(id=>`<a href="#publications/${id}">${['ofdm','afdm'].includes(id)?id.toUpperCase():escapeHTML(getPaper(id).title)} ${ico("arrow",15)}</a>`).join('')}</div>
- </div></article>`).join('')}</div>
+ ${t.info?`<p>${escapeHTML(t.info)}</p>`:''}${talkBtns(t)}
+ ${programme(t)?`<div class="paper-links">${external(programme(t),'Tutorial programme '+ico('ext',15))}</div>`:''}
+ <div class="related" ${t.work.length?'':'hidden'}><strong>Related ${t.work.length>1?'papers':'paper'}</strong>${t.work.map(id=>`<a href="#publications/${id}">${names[id]||escapeHTML(getPaper(id)?.title||id)} ${ico("arrow",15)}</a>`).join('')}</div>
+ </div></article>`).join('')}${pendingTutorials()}</div>
  </section>`
 }
 function makeDialog(content){

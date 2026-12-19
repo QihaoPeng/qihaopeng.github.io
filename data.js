@@ -57,6 +57,19 @@ window.ACADEMIC = {
   ],
   "talks": [
     {
+      "id": "globecom-2026",
+      "event": "globecom-tutorial",
+      "title": "From Atomic Topology to Noise-Aware RAQR Design",
+      "short": "Rydberg receivers",
+      "label": "IEEE GLOBECOM 2026 · TUT-20",
+      "speakers": "Pei Xiao and Qihao Peng",
+      "info": "How magnitude-based detection, shot noise in optical readout and programmable channels shape the design of Rydberg atomic quantum receivers.",
+      "pages": 20,
+      "bytes": 3412999,
+      "file": "slides/globecom-2026.pdf",
+      "work": ["ris", "shot", "mov"]
+    },
+    {
       "id": "wideband",
       "title": "Wideband communication and sensing with Rydberg atomic quantum receivers",
       "short": "Rydberg receivers",
