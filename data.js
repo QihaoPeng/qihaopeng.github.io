@@ -64,8 +64,8 @@ window.ACADEMIC = {
       "label": "IEEE GLOBECOM 2026 · TUT-20",
       "speakers": "Pei Xiao and Qihao Peng",
       "info": "How magnitude-based detection, shot noise in optical readout and programmable channels shape the design of Rydberg atomic quantum receivers.",
-      "pages": 20,
-      "bytes": 3412999,
+      "pages": 21,
+      "bytes": 3372001,
       "file": "slides/globecom-2026.pdf",
       "work": ["ris", "shot", "mov"]
     },
