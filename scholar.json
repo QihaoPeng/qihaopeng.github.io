@@ -1,7 +1,25 @@
 {
   "profile": "Wg6UpYIAAAAJ",
-  "checked": "2026-12-18",
-  "papers": [],
-  "source": "OpenAlex",
-  "fallbackChecked": "2026-12-21"
+  "checked": "2026-12-24",
+  "papers": [
+    {
+      "id": "gs-R3hNpaxXUhUC",
+      "scholarId": "Wg6UpYIAAAAJ:R3hNpaxXUhUC",
+      "title": "Polarization-Aware LO Deployment and Beamforming in Rotatable Rydberg Receiver Arrays",
+      "year": 2026,
+      "authors": [
+        "D Xia",
+        "C Pan",
+        "H Ren",
+        "Qihao Peng",
+        "X Chen",
+        "J Wang"
+      ],
+      "topic": "Atomic receivers",
+      "venue": "arXiv",
+      "arxiv": "2612.22297",
+      "status": "Preprint"
+    }
+  ],
+  "source": "Google Scholar"
 }
